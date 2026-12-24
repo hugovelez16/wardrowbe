@@ -54,9 +54,8 @@ k8s/*.secret.yaml
 
 # Local development
 *.local
-.claude/
+.claude/settings.local.json
 .serena/
-CLAUDE.md
 deploy.sh
 screenshots/
 .scope.md
