@@ -34,6 +34,38 @@ jobs:
     with:
       version: ${{ needs.release-please.outputs.release_created == 'true' && needs.release-please.outputs.version || '' }}
 
+  # Avisa a Komodo de que hay imagenes nuevas en GHCR; el stack se declara en
+  # hugovelez16/homelab-stacks. Detalle y secretos en docs/despliegue-komodo.md.
+  deploy-komodo:
+    needs: publish-images
+    if: github.repository == 'hugovelez16/wardrowbe' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {}
+    concurrency:
+      group: deploy-komodo
+      cancel-in-progress: false
+    steps:
+      - name: Disparar webhook de Komodo
+        env:
+          KOMODO_WEBHOOK: ${{ secrets.KOMODO_WEBHOOK }}
+          KOMODO_SECRET: ${{ secrets.KOMODO_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KOMODO_WEBHOOK" ] || [ -z "$KOMODO_SECRET" ]; then
+            echo "[ERROR] KOMODO_WEBHOOK y KOMODO_SECRET son obligatorios (Settings, Secrets and variables, Actions)." >&2
+            exit 1
+          fi
+
+          # Komodo valida la rama a partir de "ref"; sin ese campo descarta el webhook en silencio.
+          BODY="$(jq -cn --arg ref "$GITHUB_REF" '{ref: $ref}')"
+          # La clave se lee del entorno y no aparece en la linea de comandos.
+          SIGNATURE="sha256=$(printf '%s' "$BODY" | python3 -c 'import hashlib, hmac, os, sys; print(hmac.new(os.environ["KOMODO_SECRET"].encode(), sys.stdin.buffer.read(), hashlib.sha256).hexdigest())')"
+          curl -fsS -X POST "$KOMODO_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: $SIGNATURE" \
+            -d "$BODY"
+          echo "OK Despliegue en Komodo disparado."
+
   release-notify:
     needs: [release-please, publish-images]
     if: needs.release-please.outputs.release_created == 'true'
