@@ -55,4 +55,18 @@ Se declaran como variables secret de Komodo con prefijo `WARDROWBE_` y el stack 
 | `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | segun uso | Solo con OIDC |
 | `APP_URL`, `NEXTAUTH_URL` | recomendada | URL publica con la que se accede |
 
+### CA privada para el proveedor OIDC
+
+Si el proveedor OIDC (por ejemplo Pocket ID en `https://auth.home.internal`) usa un certificado de una CA privada, `backend` y `frontend` deben confiar en ella. El certificado raiz no se versiona: vive en el host y el compose lo monta de solo lectura en `/certs/internal-ca.pem` en ambos contenedores.
+
+| Variable | Valor | Nota |
+|---|---|---|
+| `OIDC_CA_FILE` | Ruta en el host del PEM de la CA raiz | Sin definir se monta `/dev/null` y el stack arranca como antes. El fichero debe ser legible por el uid y gid de los contenedores (`PUID`/`PGID`) |
+| `OIDC_CA_BUNDLE` | `/certs/internal-ca.pem` | Ruta dentro del contenedor `backend` que usa para verificar el descubrimiento y las claves JWKS del proveedor |
+| `NODE_EXTRA_CA_CERTS` | `/certs/internal-ca.pem` | Ruta dentro del contenedor `frontend` que Node anade al almacen del sistema (NextAuth habla con el proveedor) |
+| `OIDC_HOST` | Nombre de host del proveedor, por ejemplo `auth.home.internal` | Se inyecta en `/etc/hosts` de `backend` y `frontend` cuando el DNS de Docker no lo resuelve. Por defecto `localhost` |
+| `OIDC_HOST_IP` | IP del proveedor | Pareja de `OIDC_HOST`. Por defecto `127.0.0.1` |
+
+`OIDC_CA_BUNDLE` y `NODE_EXTRA_CA_CERTS` llegan como variables de entorno y se declaran igual que el resto (prefijo `WARDROWBE_` en Komodo). Las tres variables (`OIDC_CA_FILE`, `OIDC_CA_BUNDLE` y `NODE_EXTRA_CA_CERTS`) se definen juntas: si las dos rutas apuntan a `/certs/internal-ca.pem` sin `OIDC_CA_FILE`, el fichero montado es `/dev/null` y la verificacion falla. La verificacion TLS nunca se desactiva.
+
 El resto de variables del compose tienen valor por defecto. Nunca se versionan valores reales.
