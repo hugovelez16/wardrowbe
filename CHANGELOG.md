@@ -5,6 +5,41 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0](https://github.com/hugovelez16/wardrowbe/compare/wardrowbe-v1.15.0...wardrowbe-v1.16.0) (2026-12-24)
+
+
+### ✨ Features
+
+* give outfits one or more seasons ([#400](https://github.com/hugovelez16/wardrowbe/issues/400)) ([2748bb3](https://github.com/hugovelez16/wardrowbe/commit/2748bb3432e48a990ff40e677dc14d256cc319a9))
+
+
+### 🐛 Bug Fixes
+
+* white behind whole item photos, and a margin around detected garments in Split photo ([#398](https://github.com/hugovelez16/wardrowbe/issues/398)) ([b0904bf](https://github.com/hugovelez16/wardrowbe/commit/b0904bf29e323fa2ff5e0b7638d759883568197d))
+
+
+### 📝 Documentation
+
+* **deploy:** documenta el despliegue en Komodo ([4a4fbb3](https://github.com/hugovelez16/wardrowbe/commit/4a4fbb3ad2cdff3bf7b6935254f5c8c08bd2beb3))
+
+
+### 🔧 Maintenance
+
+* **deps:** bump actions/setup-node from 4.4.0 to 7.2.0 ([#401](https://github.com/hugovelez16/wardrowbe/issues/401)) ([c4a0004](https://github.com/hugovelez16/wardrowbe/commit/c4a000482f8791af4b2bd0dfc068a7574241985f))
+* **deps:** bump the npm-dependencies group in /frontend with 2 updates ([#402](https://github.com/hugovelez16/wardrowbe/issues/402)) ([4e3372d](https://github.com/hugovelez16/wardrowbe/commit/4e3372d3c569ded25c2a1454bb466d93bab37eca))
+* **deps:** bump the python-dependencies group in /backend with 5 updates ([#403](https://github.com/hugovelez16/wardrowbe/issues/403)) ([c1d5b09](https://github.com/hugovelez16/wardrowbe/commit/c1d5b091e59a47d0bdc67260cb36b1741c6f2dd1))
+* **deps:** bump the radix-ui group in /frontend with 14 updates ([#404](https://github.com/hugovelez16/wardrowbe/issues/404)) ([a22a727](https://github.com/hugovelez16/wardrowbe/commit/a22a7274b5acc186568242110be3164fad080dec))
+* **flujo:** monta el flujo de agentes, hooks y skills de trabajo ([cd1447c](https://github.com/hugovelez16/wardrowbe/commit/cd1447c002f32a59488051c68f8d48538bbcbee4))
+* **flujo:** montar el flujo de agentes, hooks y skills ([1715ab8](https://github.com/hugovelez16/wardrowbe/commit/1715ab8b55fe429da34e2fc0cf656e39d0eb17d8))
+* **flujo:** versiona CLAUDE.md y .claude, antes ignorados ([4c0145e](https://github.com/hugovelez16/wardrowbe/commit/4c0145ee7cb167a19e3133d349c875c674ba03bd))
+
+
+### 👷 CI/CD
+
+* **deploy:** anade compose de produccion para Komodo ([b6a91cb](https://github.com/hugovelez16/wardrowbe/commit/b6a91cbeef4080043f53bb4b6a7f674f1fe264e0))
+* **deploy:** despliega wardrowbe en Komodo como job-radar ([d6ea9f9](https://github.com/hugovelez16/wardrowbe/commit/d6ea9f9d97d3c93b15911cc02109cdfc49a5b40b))
+* **deploy:** dispara el webhook de Komodo tras publicar imagenes ([1ecbeee](https://github.com/hugovelez16/wardrowbe/commit/1ecbeee5746d944e33c3f819ab6131c85928b92c))
+
 ## [1.15.0](https://github.com/Anyesh/wardrowbe/compare/wardrowbe-v1.14.0...wardrowbe-v1.15.0) (2026-12-12)
 
 
