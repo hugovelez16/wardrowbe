@@ -103,6 +103,8 @@ services:
       TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-1}
     volumes:
       - uploads_data:/data/uploads
+      # CA privada del proveedor OIDC; sin OIDC_CA_FILE se monta /dev/null y no cambia nada
+      - ${OIDC_CA_FILE:-/dev/null}:/certs/internal-ca.pem:ro
     dns:
       - ${LOCAL_DNS:-8.8.8.8}
       - 8.8.8.8
@@ -200,6 +202,9 @@ services:
       FORWARD_AUTH_SECRET: ${FORWARD_AUTH_SECRET:-}
       # PEM path inside the container for a private CA (OIDC provider, https BACKEND_URL)
       NODE_EXTRA_CA_CERTS: ${NODE_EXTRA_CA_CERTS:-}
+    volumes:
+      # CA privada del proveedor OIDC; sin OIDC_CA_FILE se monta /dev/null y no cambia nada
+      - ${OIDC_CA_FILE:-/dev/null}:/certs/internal-ca.pem:ro
     depends_on:
       - backend
     healthcheck:
