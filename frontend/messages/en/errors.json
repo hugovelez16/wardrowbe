@@ -138,6 +138,7 @@
   "SOURCE_ARCHIVED": "This item is already archived, so its photo cannot be split again.",
   "SOURCE_BUSY": "This photo is still being rotated or having its background removed. Try again when that finishes.",
   "SOURCE_ITEM_UNAVAILABLE": "The source item wasn't found or isn't available.",
+  "STUDIO_PHOTO_UNAVAILABLE": "Studio photos are temporarily unavailable. Try again later.",
   "STUDIO_UNAVAILABLE": "Studio is temporarily unavailable. AI features still work.",
   "UNSUPPORTED_IMAGE_TYPE": "That image type isn't supported. Use a JPEG, PNG or WebP photo.",
   "UNSUPPORTED_LOCALE": "That language isn't supported.",

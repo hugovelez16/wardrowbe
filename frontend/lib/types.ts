@@ -50,7 +50,7 @@ export interface Item {
   ai_error_params?: ApiErrorParams | null;
   ai_unrecognized_type?: string | null;
   ai_started_at?: string | null;
-  processing_kind?: 'background_removal' | 'rotate' | null;
+  processing_kind?: 'background_removal' | 'rotate' | 'studio_photo' | null;
   tagging_status: 'pending' | 'tagged';
   tagged_by?: 'auto' | 'manual' | null;
   tagged_at?: string | null;
@@ -75,6 +75,17 @@ export interface Item {
 export interface RemoveBackgroundQueuedResponse {
   status: 'queued';
   job_id: string;
+}
+
+export interface StudioPhotoQueuedResponse {
+  status: 'queued';
+  job_id: string;
+}
+
+export type StudioPhotoErrorCode = 'quota' | 'blocked' | 'network' | 'failed';
+
+export interface StudioPhotoStatus {
+  error_code: StudioPhotoErrorCode | null;
 }
 
 export interface ItemListResponse {

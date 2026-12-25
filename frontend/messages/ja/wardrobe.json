@@ -107,7 +107,9 @@
     "retryCooldown": "{seconds, plural, one {# 秒後に再試行できます} other {# 秒後に再試行できます}}",
     "rotateFailed": "回転に失敗しました",
     "rotateQueued": "回転のキューに追加しました",
-    "rotating": "回転中…"
+    "rotating": "回転中…",
+    "studioPhotoFailed": "スタジオ写真の作成に失敗しました",
+    "studioPhotoProcessing": "スタジオ写真を作成中…"
   },
   "allTypes": "すべてのタイプ",
   "bulkActions": {
@@ -251,6 +253,8 @@
       "markWashed": "洗濯済みにする",
       "originalRestoreError": "元の画像の復元に失敗しました",
       "originalRestored": "元の画像を復元しました",
+      "studioPhotoQueued": "スタジオ写真のキューに追加しました",
+      "studioPhotoFailed": "スタジオ写真のキュー追加に失敗しました",
       "saveError": "アイテムの保存に失敗しました",
       "washError": "洗濯済みマークに失敗しました",
       "logWear": "着用を記録",
@@ -310,9 +314,11 @@
       "rotateRight": "右に回転",
       "setAsPrimary": "メイン画像に設定",
       "splitPhoto": "写真を分割",
+      "studioPhoto": "スタジオ写真",
+      "studioPhotoHint": "写真を Cloudflare に送信し、スタジオ風の写真を作成します",
       "suggestOutfit": "このアイテムでコーデを作成",
       "toggleFavorite": "お気に入りを切り替え",
-      "undoBackgroundRemoval": "背景削除を元に戻す"
+      "undoBackgroundRemoval": "元の画像を復元"
     },
     "type": "タイプ",
     "unrecognizedType": "AIは「{value}」と判定しましたが、対応していない種類です。下から最も近い種類を選んでください。「{value}」はサブタイプとして残せます。",
@@ -323,6 +329,12 @@
       "outfits": "コーデ（{count}）",
       "pairings": "組み合わせ（{count}）",
       "title": "使用先"
+    },
+    "studioPhotoError": {
+      "quota": "スタジオ写真サービスは現在利用上限に達しています。しばらくしてからもう一度お試しください。",
+      "blocked": "スタジオ写真サービスがこの写真を受け付けませんでした。別の写真でお試しください。",
+      "network": "スタジオ写真サービスに接続できません。しばらくしてからもう一度お試しください。",
+      "failed": "スタジオ写真を作成できませんでした。しばらくしてからもう一度お試しください。"
     },
     "view": {
       "addedDate": "{date}に追加",

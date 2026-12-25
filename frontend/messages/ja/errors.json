@@ -138,6 +138,7 @@
   "SOURCE_ARCHIVED": "このアイテムはすでにアーカイブされているため、写真を再度分割できません。",
   "SOURCE_BUSY": "この写真はまだ回転中または背景の削除中です。完了してから再試行してください。",
   "SOURCE_ITEM_UNAVAILABLE": "元のアイテムが見つからないか、利用できません。",
+  "STUDIO_PHOTO_UNAVAILABLE": "スタジオ写真は現在ご利用いただけません。しばらくしてからもう一度お試しください。",
   "STUDIO_UNAVAILABLE": "スタジオは一時的にご利用いただけません。AI機能は引き続きお使いいただけます。",
   "UNSUPPORTED_IMAGE_TYPE": "この画像形式には対応していません。JPEG、PNG、WebPの写真を使ってください。",
   "UNSUPPORTED_LOCALE": "その言語には対応していません。",

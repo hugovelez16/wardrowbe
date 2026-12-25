@@ -138,6 +138,7 @@
   "SOURCE_ARCHIVED": "이 아이템은 이미 보관되어 사진을 다시 나눌 수 없습니다.",
   "SOURCE_BUSY": "이 사진은 아직 회전 또는 배경 제거 중입니다. 작업이 끝나면 다시 시도하세요.",
   "SOURCE_ITEM_UNAVAILABLE": "기준 아이템을 찾을 수 없거나 사용할 수 없어요.",
+  "STUDIO_PHOTO_UNAVAILABLE": "스튜디오 사진을 지금은 사용할 수 없어요. 잠시 후 다시 시도해 주세요.",
   "STUDIO_UNAVAILABLE": "스튜디오를 일시적으로 이용할 수 없어요. AI 기능은 정상적으로 사용할 수 있어요.",
   "UNSUPPORTED_IMAGE_TYPE": "지원하지 않는 이미지 형식이에요. JPEG, PNG, WebP 사진을 사용해 주세요.",
   "UNSUPPORTED_LOCALE": "지원하지 않는 언어예요.",

@@ -138,6 +138,7 @@
   "SOURCE_ARCHIVED": "這件單品已封存，無法再次拆分它的照片。",
   "SOURCE_BUSY": "這張照片仍在旋轉或移除背景中。完成後再試。",
   "SOURCE_ITEM_UNAVAILABLE": "找不到來源單品，或它目前無法使用。",
+  "STUDIO_PHOTO_UNAVAILABLE": "棚拍照功能暫時無法使用，請稍後再試。",
   "STUDIO_UNAVAILABLE": "工作室暫時無法使用，AI 功能仍可正常使用。",
   "UNSUPPORTED_IMAGE_TYPE": "不支援該圖片格式，請使用 JPEG、PNG 或 WebP 照片。",
   "UNSUPPORTED_LOCALE": "不支援該語言。",

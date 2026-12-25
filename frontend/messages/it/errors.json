@@ -138,6 +138,7 @@
   "SOURCE_ARCHIVED": "Questo articolo è già archiviato, quindi la sua foto non può essere divisa di nuovo.",
   "SOURCE_BUSY": "Questa foto è ancora in fase di rotazione o di rimozione dello sfondo. Riprova al termine dell'operazione.",
   "SOURCE_ITEM_UNAVAILABLE": "Il capo di partenza non è stato trovato o non è disponibile.",
+  "STUDIO_PHOTO_UNAVAILABLE": "Le foto in studio non sono disponibili al momento. Riprova più tardi.",
   "STUDIO_UNAVAILABLE": "Lo studio è temporaneamente non disponibile. Le funzioni IA continuano a funzionare.",
   "UNSUPPORTED_IMAGE_TYPE": "Questo tipo di immagine non è supportato. Usa una foto JPEG, PNG o WebP.",
   "UNSUPPORTED_LOCALE": "Questa lingua non è supportata.",

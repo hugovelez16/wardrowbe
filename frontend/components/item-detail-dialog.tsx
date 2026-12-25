@@ -18,6 +18,7 @@ import {
   Replace,
   RotateCcw,
   RotateCw,
+  Camera,
   Eraser,
   Scissors,
   Undo2,
@@ -71,7 +72,7 @@ import { ApiError } from '@/lib/api';
 import { useDescribeError } from '@/lib/errors';
 import { usePreferences, useSetItemExcluded } from '@/lib/hooks/use-preferences';
 import { invalidatePrimaryImageQueries } from '@/lib/hooks/cache-invalidation';
-import { useUpdateItem, useDeleteItem, useReanalyzeItem, useRotateImage, useRemoveBackground, useRestoreOriginal, useReplaceItemImage, useLogWear, useLogWash, useWashHistory, useItemWearStats, useItemWearHistory, useAddItemImage, useDeleteItemImage, useSetPrimaryImage, tagProcessingLabel } from '@/lib/hooks/use-items';
+import { useUpdateItem, useDeleteItem, useReanalyzeItem, useRotateImage, useRemoveBackground, useStudioPhoto, useStudioPhotoError, clearStudioPhotoError, useRestoreOriginal, useReplaceItemImage, useLogWear, useLogWash,useWashHistory, useItemWearStats, useItemWearHistory, useAddItemImage, useDeleteItemImage, useSetPrimaryImage, tagProcessingLabel } from '@/lib/hooks/use-items';
 import { CLOTHING_SUBTYPES, Item } from '@/lib/types';
 import {
   useClothingTypes,
@@ -199,6 +200,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
   const reanalyzeItem = useReanalyzeItem();
   const rotateImage = useRotateImage();
   const removeBackground = useRemoveBackground();
+  const studioPhoto = useStudioPhoto();
   const restoreOriginal = useRestoreOriginal();
   const replaceImage = useReplaceItemImage();
   const replaceImageInputRef = useRef<HTMLInputElement>(null);
@@ -219,10 +221,19 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
   const itemId = item?.id;
   const itemStatus = item?.status;
   const itemKind = item?.processing_kind;
+  const studioPhotoError = useStudioPhotoError(
+    itemId ?? '',
+    !!features?.studio_photo && itemStatus !== 'processing',
+  );
 
   useEffect(() => {
     removalStartedFor.current = null;
   }, [itemId, open]);
+
+  // A job in progress has no finished reason yet, so the previous one must not show once it ends.
+  useEffect(() => {
+    if (itemId && itemStatus === 'processing') clearStudioPhotoError(queryClient, itemId);
+  }, [itemId, itemStatus, queryClient]);
 
   useEffect(() => {
     const removal = removalStartedFor.current;
@@ -382,6 +393,18 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
       removalStartedFor.current = null;
       console.error('Failed to remove background:', error);
       toast.error(describeError(error, t('actions.backgroundRemoveError')));
+    }
+  };
+
+  const handleStudioPhoto = async () => {
+    removalStartedFor.current = { id: item.id, running: false };
+    try {
+      await studioPhoto.mutateAsync(item.id);
+      toast.success(t('actions.studioPhotoQueued'));
+    } catch (error) {
+      removalStartedFor.current = null;
+      console.error('Failed to start studio photo:', error);
+      toast.error(describeError(error, t('actions.studioPhotoFailed')));
     }
   };
 
@@ -552,6 +575,24 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                     )}
                   </Button>
                 )}
+                {features?.studio_photo && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleStudioPhoto}
+                    disabled={
+                      studioPhoto.isPending || !item.image_url || item.status === 'processing'
+                    }
+                    title={t('titles.studioPhotoHint')}
+                    aria-label={t('titles.studioPhoto')}
+                  >
+                    {studioPhoto.isPending ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <Camera className="h-5 w-5" />
+                    )}
+                  </Button>
+                )}
                 {item.original_image_path && (
                   <Button
                     variant="ghost"
@@ -699,11 +740,18 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                         ? tw('ai.removingBackground')
                         : processingLabel === 'rotating'
                           ? tw('ai.rotating')
-                          : t('view.aiAnalyzing')}
+                          : processingLabel === 'studio_photo'
+                            ? tw('ai.studioPhotoProcessing')
+                            : t('view.aiAnalyzing')}
                     </span>
                   </div>
                 )}
               </div>
+              {itemStatus !== 'processing' && studioPhotoError.data?.error_code && (
+                <p role="alert" className="text-sm text-destructive">
+                  {t(`studioPhotoError.${studioPhotoError.data.error_code}`)}
+                </p>
+              )}
               {/* Thumbnail strip */}
               {(item.additional_images?.length > 0 || isEditing) && (
                 <div className="flex gap-1.5 overflow-x-auto">

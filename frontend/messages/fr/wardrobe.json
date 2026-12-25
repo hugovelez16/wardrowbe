@@ -107,7 +107,9 @@
     "retryCooldown": "{seconds, plural, one {Nouvel essai possible dans # seconde} other {Nouvel essai possible dans # secondes}}",
     "rotateFailed": "Échec de la rotation",
     "rotateQueued": "En attente de rotation",
-    "rotating": "Rotation en cours…"
+    "rotating": "Rotation en cours…",
+    "studioPhotoFailed": "Échec de la photo de studio",
+    "studioPhotoProcessing": "Création de la photo de studio…"
   },
   "allTypes": "Tous les types",
   "bulkActions": {
@@ -251,6 +253,8 @@
       "markWashed": "Marquer comme lavé",
       "originalRestoreError": "Échec de la restauration de l'image originale",
       "originalRestored": "Image originale restaurée",
+      "studioPhotoQueued": "Photo de studio mise en file d’attente",
+      "studioPhotoFailed": "Impossible de mettre la photo de studio en file d’attente",
       "saveError": "Échec de l'enregistrement de l'article",
       "washError": "Échec du marquage comme lavé",
       "logWear": "Noter un port",
@@ -310,9 +314,11 @@
       "rotateRight": "Rotation à droite",
       "setAsPrimary": "Définir comme image principale",
       "splitPhoto": "Diviser la photo",
+      "studioPhoto": "Photo de studio",
+      "studioPhotoHint": "Envoie la photo à Cloudflare pour créer un rendu de studio",
       "suggestOutfit": "Créer une tenue avec cet article",
       "toggleFavorite": "Basculer le favori",
-      "undoBackgroundRemoval": "Annuler la suppression de l'arrière-plan"
+      "undoBackgroundRemoval": "Restaurer l’original"
     },
     "type": "Type",
     "unrecognizedType": "L’IA a détecté « {value} », qui n’est pas un type pris en charge. Choisissez le type le plus proche ci-dessous ; vous pouvez garder « {value} » comme sous-type.",
@@ -323,6 +329,12 @@
       "outfits": "Tenues ({count})",
       "pairings": "Combinaisons ({count})",
       "title": "Utilisé dans"
+    },
+    "studioPhotoError": {
+      "quota": "Le service de photo de studio a atteint sa limite pour le moment. Réessayez plus tard.",
+      "blocked": "Le service de photo de studio n’a pas accepté cette photo. Essayez une autre image.",
+      "network": "Le service de photo de studio est injoignable pour le moment. Réessayez dans un instant.",
+      "failed": "La photo de studio n’a pas pu être créée. Réessayez plus tard."
     },
     "view": {
       "addedDate": "Ajouté le {date}",

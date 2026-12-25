@@ -107,7 +107,9 @@
     "retryCooldown": "{seconds, plural, one {Retry available in # second} other {Retry available in # seconds}}",
     "rotateFailed": "Rotation failed",
     "rotateQueued": "Queued for rotation",
-    "rotating": "Rotating…"
+    "rotating": "Rotating…",
+    "studioPhotoFailed": "Studio photo failed",
+    "studioPhotoProcessing": "Creating studio photo…"
   },
   "allTypes": "All types",
   "bulkActions": {
@@ -251,6 +253,8 @@
       "markWashed": "Mark Washed",
       "originalRestoreError": "Failed to restore original image",
       "originalRestored": "Original image restored",
+      "studioPhotoQueued": "Queued for studio photo",
+      "studioPhotoFailed": "Failed to queue studio photo",
       "saveError": "Failed to save item",
       "washError": "Failed to mark as washed",
       "logWear": "Log wear",
@@ -310,9 +314,11 @@
       "rotateRight": "Rotate right",
       "setAsPrimary": "Set as primary",
       "splitPhoto": "Split photo",
+      "studioPhoto": "Studio photo",
+      "studioPhotoHint": "Sends the photo to Cloudflare to create a studio-style shot",
       "suggestOutfit": "Create outfit with this item",
       "toggleFavorite": "Toggle favorite",
-      "undoBackgroundRemoval": "Undo background removal"
+      "undoBackgroundRemoval": "Restore original"
     },
     "type": "Type",
     "unrecognizedType": "AI detected “{value}”, which isn't a supported type. Pick the closest type below; you can keep “{value}” as the subtype.",
@@ -323,6 +329,12 @@
       "outfits": "Outfits ({count})",
       "pairings": "Pairings ({count})",
       "title": "Used in"
+    },
+    "studioPhotoError": {
+      "quota": "The studio photo service has reached its limit for now. Try again later.",
+      "blocked": "The studio photo service did not accept this photo. Try a different picture.",
+      "network": "The studio photo service could not be reached. Try again in a moment.",
+      "failed": "The studio photo could not be created. Try again later."
     },
     "view": {
       "addedDate": "Added {date}",
