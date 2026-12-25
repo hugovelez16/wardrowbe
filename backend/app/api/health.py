@@ -7,6 +7,7 @@ from app.config import get_settings
 from app.database import DbSession
 from app.services.ai_service import get_ai_service
 from app.services.background_removal import get_provider
+from app.services.studio_photo import is_available as studio_photo_available
 
 router = APIRouter()
 
@@ -74,6 +75,7 @@ async def feature_check() -> dict[str, Any]:
         features["background_removal"] = True
     except Exception:
         features["background_removal"] = False
+    features["studio_photo"] = studio_photo_available()
     return features
 
 

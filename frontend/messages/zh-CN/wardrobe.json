@@ -107,7 +107,9 @@
     "retryCooldown": "{seconds, plural, one {# 秒后可重试} other {# 秒后可重试}}",
     "rotateFailed": "旋转失败",
     "rotateQueued": "已排队等待旋转",
-    "rotating": "旋转中…"
+    "rotating": "旋转中…",
+    "studioPhotoFailed": "棚拍照生成失败",
+    "studioPhotoProcessing": "正在生成棚拍照…"
   },
   "allTypes": "所有类型",
   "bulkActions": {
@@ -251,6 +253,8 @@
       "markWashed": "标记已洗",
       "originalRestoreError": "恢复原图失败",
       "originalRestored": "原图已恢复",
+      "studioPhotoQueued": "已排队等待生成棚拍照",
+      "studioPhotoFailed": "棚拍照排队失败",
       "saveError": "保存单品失败",
       "washError": "标记已洗失败",
       "logWear": "记录穿着",
@@ -310,9 +314,11 @@
       "rotateRight": "向右旋转",
       "setAsPrimary": "设为主图",
       "splitPhoto": "拆分照片",
+      "studioPhoto": "棚拍照",
+      "studioPhotoHint": "将照片发送至 Cloudflare，生成棚拍风格的图片",
       "suggestOutfit": "用这件衣物创建穿搭",
       "toggleFavorite": "切换收藏",
-      "undoBackgroundRemoval": "撤销背景去除"
+      "undoBackgroundRemoval": "恢复原图"
     },
     "type": "类型",
     "unrecognizedType": "AI 识别为“{value}”，但这不是支持的类型。请在下方选择最接近的类型；可以将“{value}”保留为子类型。",
@@ -323,6 +329,12 @@
       "outfits": "穿搭（{count}）",
       "pairings": "搭配组合（{count}）",
       "title": "用于"
+    },
+    "studioPhotoError": {
+      "quota": "棚拍照服务当前已达用量上限，请稍后再试。",
+      "blocked": "棚拍照服务未接受这张照片，请换一张图片再试。",
+      "network": "无法连接棚拍照服务，请稍后再试。",
+      "failed": "无法生成棚拍照，请稍后再试。"
     },
     "view": {
       "addedDate": "添加于{date}",

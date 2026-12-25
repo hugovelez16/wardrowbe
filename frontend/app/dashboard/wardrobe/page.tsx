@@ -95,9 +95,10 @@ function ItemCard({
   const isError = item.status === 'error' && !errorDismissed;
   const isBackgroundRemovalKind = item.processing_kind === 'background_removal';
   const isRotateKind = item.processing_kind === 'rotate';
-  // Neither rotation nor background removal touches AI tagging, so their
+  const isStudioKind = item.processing_kind === 'studio_photo';
+  // Neither rotation, background removal nor studio photo touches AI tagging, so their
   // failures must not be reported as an analysis failure or offer its retry.
-  const isImageOpKind = isBackgroundRemovalKind || isRotateKind;
+  const isImageOpKind = isBackgroundRemovalKind || isRotateKind || isStudioKind;
 
   const handleCheckboxClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -172,6 +173,9 @@ function ItemCard({
                 if (label === 'rotating') {
                   return item.ai_started_at ? t('ai.rotating') : t('ai.rotateQueued');
                 }
+                if (label === 'studio_photo') {
+                  return t('ai.studioPhotoProcessing');
+                }
                 return label === 'analyzing' && item.ai_started_at
                   ? t('ai.analyzingElapsed', { elapsed: formatAnalyzingElapsed(item.ai_started_at) })
                   : t('ai.queued');
@@ -201,7 +205,9 @@ function ItemCard({
                 ? t('ai.backgroundRemovalFailed')
                 : isRotateKind
                   ? t('ai.rotateFailed')
-                  : t('ai.analysisFailed')}
+                  : isStudioKind
+                    ? t('ai.studioPhotoFailed')
+                    : t('ai.analysisFailed')}
             </span>
             {!isImageOpKind && (
               <AnalysisFailureReason
@@ -216,7 +222,7 @@ function ItemCard({
                 // picked is not recorded anywhere, so a one-click retry would
                 // have to guess it and could turn the image the wrong way.
                 // They re-select and rotate again from the bulk toolbar.
-                const retry = isRotateKind
+                const retry = isRotateKind || isStudioKind
                   ? undefined
                   : isBackgroundRemovalKind
                     ? onRetryBackgroundRemoval
@@ -473,6 +479,7 @@ export default function WardrobePage() {
       i.status === 'error' &&
       i.processing_kind !== 'background_removal' &&
       i.processing_kind !== 'rotate' &&
+      i.processing_kind !== 'studio_photo' &&
       dismissedErrors.has(`${i.id}:${i.updated_at}`)
   ).length;
   const errorCount = Math.max(0, (taggingProgress?.failed ?? 0) - dismissedOnPage);

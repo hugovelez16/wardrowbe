@@ -107,7 +107,9 @@
     "retryCooldown": "{seconds, plural, one {Erneuter Versuch in # Sekunde möglich} other {Erneuter Versuch in # Sekunden möglich}}",
     "rotateFailed": "Drehen fehlgeschlagen",
     "rotateQueued": "Zum Drehen eingereiht",
-    "rotating": "Wird gedreht…"
+    "rotating": "Wird gedreht…",
+    "studioPhotoFailed": "Studiofoto fehlgeschlagen",
+    "studioPhotoProcessing": "Studiofoto wird erstellt…"
   },
   "allTypes": "Alle Typen",
   "bulkActions": {
@@ -251,6 +253,8 @@
       "markWashed": "Als gewaschen markieren",
       "originalRestoreError": "Originalbild konnte nicht wiederhergestellt werden",
       "originalRestored": "Originalbild wiederhergestellt",
+      "studioPhotoQueued": "Für Studiofoto eingereiht",
+      "studioPhotoFailed": "Studiofoto konnte nicht eingereiht werden",
       "saveError": "Stück konnte nicht gespeichert werden",
       "washError": "Konnte nicht als gewaschen markiert werden",
       "logWear": "Tragen erfassen",
@@ -310,9 +314,11 @@
       "rotateRight": "Nach rechts drehen",
       "setAsPrimary": "Als Hauptbild festlegen",
       "splitPhoto": "Foto aufteilen",
+      "studioPhoto": "Studiofoto",
+      "studioPhotoHint": "Sendet das Foto zur Erstellung einer Studioaufnahme an Cloudflare",
       "suggestOutfit": "Outfit mit diesem Teil erstellen",
       "toggleFavorite": "Favorit umschalten",
-      "undoBackgroundRemoval": "Hintergrundentfernung rückgängig machen"
+      "undoBackgroundRemoval": "Original wiederherstellen"
     },
     "type": "Typ",
     "unrecognizedType": "Die KI hat „{value}“ erkannt, das ist kein unterstützter Typ. Wähle unten den passendsten Typ; „{value}“ kannst du als Untertyp behalten.",
@@ -323,6 +329,12 @@
       "outfits": "Outfits ({count})",
       "pairings": "Kombinationen ({count})",
       "title": "Verwendet in"
+    },
+    "studioPhotoError": {
+      "quota": "Der Studiofoto-Dienst hat sein Limit für den Moment erreicht. Versuche es später erneut.",
+      "blocked": "Der Studiofoto-Dienst hat dieses Foto nicht angenommen. Versuche ein anderes Bild.",
+      "network": "Der Studiofoto-Dienst ist gerade nicht erreichbar. Versuche es gleich noch einmal.",
+      "failed": "Das Studiofoto konnte nicht erstellt werden. Versuche es später erneut."
     },
     "view": {
       "addedDate": "Hinzugefügt am {date}",

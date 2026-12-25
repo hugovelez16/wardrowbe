@@ -107,7 +107,9 @@
     "retryCooldown": "{seconds, plural, one {Nuovo tentativo disponibile tra # secondo} other {Nuovo tentativo disponibile tra # secondi}}",
     "rotateFailed": "Rotazione fallita",
     "rotateQueued": "In coda per la rotazione",
-    "rotating": "Rotazione in corso…"
+    "rotating": "Rotazione in corso…",
+    "studioPhotoFailed": "Foto in studio non riuscita",
+    "studioPhotoProcessing": "Creazione della foto in studio…"
   },
   "allTypes": "Tutti i tipi",
   "bulkActions": {
@@ -251,6 +253,8 @@
       "markWashed": "Segna come lavato",
       "originalRestoreError": "Ripristino dell’immagine originale fallito",
       "originalRestored": "Immagine originale ripristinata",
+      "studioPhotoQueued": "In coda per la foto in studio",
+      "studioPhotoFailed": "Impossibile mettere in coda la foto in studio",
       "saveError": "Salvataggio capo fallito",
       "washError": "Impossibile segnare come lavato",
       "logWear": "Registra utilizzo",
@@ -310,9 +314,11 @@
       "rotateRight": "Ruota a destra",
       "setAsPrimary": "Imposta come principale",
       "splitPhoto": "Dividi la foto",
+      "studioPhoto": "Foto in studio",
+      "studioPhotoHint": "Invia la foto a Cloudflare per creare uno scatto in stile studio",
       "suggestOutfit": "Crea outfit con questo capo",
       "toggleFavorite": "Aggiungi/rimuovi dai preferiti",
-      "undoBackgroundRemoval": "Annulla rimozione sfondo"
+      "undoBackgroundRemoval": "Ripristina l’originale"
     },
     "type": "Tipo",
     "unrecognizedType": "L’IA ha rilevato “{value}”, che non è un tipo supportato. Scegli il tipo più vicino qui sotto; puoi mantenere “{value}” come sottotipo.",
@@ -323,6 +329,12 @@
       "outfits": "Outfit ({count})",
       "pairings": "Abbinamenti ({count})",
       "title": "Usato in"
+    },
+    "studioPhotoError": {
+      "quota": "Il servizio di foto in studio ha raggiunto il limite per ora. Riprova più tardi.",
+      "blocked": "Il servizio di foto in studio non ha accettato questa foto. Prova con un’altra immagine.",
+      "network": "Il servizio di foto in studio non è raggiungibile. Riprova tra un attimo.",
+      "failed": "Non è stato possibile creare la foto in studio. Riprova più tardi."
     },
     "view": {
       "addedDate": "Aggiunto il {date}",

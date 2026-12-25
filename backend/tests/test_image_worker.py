@@ -15,6 +15,7 @@ from app.workers.background_removal import remove_item_background_job
 from app.workers.image_worker import ImageWorkerSettings
 from app.workers.queues import IMAGE_QUEUE, TAGGING_QUEUE, queue_for_kind
 from app.workers.rotation import rotate_item_image_job
+from app.workers.studio_photo import studio_photo_item_job
 from app.workers.worker import WorkerSettings
 
 JOB_ID = "image-job-id"
@@ -80,10 +81,11 @@ class TestWorkerSplit:
     def test_image_worker_serves_the_image_queue(self):
         assert ImageWorkerSettings.queue_name == IMAGE_QUEUE
 
-    def test_image_worker_carries_both_image_jobs(self):
+    def test_image_worker_carries_the_image_jobs(self):
         assert set(ImageWorkerSettings.functions) == {
             rotate_item_image_job,
             remove_item_background_job,
+            studio_photo_item_job,
         }
 
     def test_tagging_worker_no_longer_runs_image_jobs(self):

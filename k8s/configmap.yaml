@@ -84,3 +84,7 @@ data:
   BG_REMOVAL_PROVIDER: "rembg"
   BG_REMOVAL_MODEL: "u2net"
   BG_REMOVAL_URL: ""
+
+  # Studio photo: "cloudflare" enables it. Activating it sends item photos to Cloudflare.
+  STUDIO_PHOTO_PROVIDER: ""
+  STUDIO_PHOTO_ACCOUNT_ID: ""

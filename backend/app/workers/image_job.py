@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -85,6 +86,7 @@ async def run_image_job(
     final_status: str,
     label: str,
     work: ImageWork,
+    restore_on_failure: bool = False,
 ) -> dict:
     """Run one image job against the item its job id still owns.
 
@@ -93,6 +95,9 @@ async def run_image_job(
     while the item still shows the photo the job started from; otherwise the
     job's files are dropped. The status is set only while the item still carries
     this job's id, and an item archived during the job stays archived.
+
+    With `restore_on_failure`, a failed `work` leaves the item as it was and ends
+    on `final_status`; otherwise a failure marks the item as error.
     """
     job_id = ctx["job_id"]
     item_uuid = UUID(item_id)
@@ -108,9 +113,18 @@ async def run_image_job(
 
         try:
             written = await work(started)
+        except asyncio.CancelledError:
+            # A job timeout or a shutdown cancels the work. A restoring job still ends on
+            # its final status, unless the item has moved on to another job meanwhile.
+            if restore_on_failure:
+                await _finish(db, item_uuid, job_id, ItemStatus(final_status))
+            raise
         except Exception as e:
             logger.error(f"{label} failed for item {item_id}: {e}")
-            await _fail(db, item_uuid, job_id)
+            if restore_on_failure:
+                await _finish(db, item_uuid, job_id, ItemStatus(final_status))
+            else:
+                await _fail(db, item_uuid, job_id)
             return {"status": "error", "error": str(e)}
 
         swapped = await db.execute(

@@ -106,6 +106,13 @@ spec:
                 secretKeyRef:
                   name: wardrobe-secrets
                   key: oidc-client-secret
+            # Studio photo: sending item photos to Cloudflare is opt-in (see configmap.yaml)
+            - name: STUDIO_PHOTO_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: wardrobe-secrets
+                  key: studio-photo-api-token
+                  optional: true
           volumeMounts:
             - name: uploads
               mountPath: /data/uploads

@@ -336,6 +336,9 @@ Upgrading from a release before sign-in identities (the `user_identities` table)
 | `BG_REMOVAL_MODEL` | rembg model name (default: `u2net`) | No |
 | `BG_REMOVAL_URL` | URL for HTTP bg removal provider | If http |
 | `BG_REMOVAL_API_KEY` | API key for HTTP bg removal provider | No |
+| `STUDIO_PHOTO_PROVIDER` | Studio photo provider: `cloudflare` enables it; sends item photos to Cloudflare (default: off) | No |
+| `STUDIO_PHOTO_ACCOUNT_ID` | Cloudflare account ID for studio photos | If cloudflare |
+| `STUDIO_PHOTO_API_TOKEN` | Cloudflare API token for studio photos | If cloudflare |
 | `NEXT_PUBLIC_ENABLE_IP_LOCATION_FALLBACK` | Enable IP-based approximate location when browser geolocation is denied/unavailable. Off by default (sends the user's IP to a third party). Set to `true` to enable | No |
 | `NEXT_PUBLIC_NETWORK_LOCATION_URL` | Override the IP geolocation provider (default: `https://ipapi.co/json/`). Only used when the fallback above is enabled | No |
 | `PUID` | Uid the app process runs as (default: 1000 backend/worker, 1001 frontend) | No |

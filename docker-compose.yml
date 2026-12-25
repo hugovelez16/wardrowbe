@@ -30,6 +30,9 @@ x-backend-env: &backend-env
   BG_REMOVAL_PROVIDER: ${BG_REMOVAL_PROVIDER:-rembg}
   BG_REMOVAL_MODEL: ${BG_REMOVAL_MODEL:-u2net}
   BG_REMOVAL_URL: ${BG_REMOVAL_URL:-}
+  # Studio photo: "cloudflare" enables it. Activating it sends item photos to Cloudflare.
+  STUDIO_PHOTO_PROVIDER: ${STUDIO_PHOTO_PROVIDER:-}
+  STUDIO_PHOTO_ACCOUNT_ID: ${STUDIO_PHOTO_ACCOUNT_ID:-}
   NTFY_SERVER: ${NTFY_SERVER:-}
   NTFY_TOKEN: ${NTFY_TOKEN:-}
   SMTP_HOST: ${SMTP_HOST:-}
@@ -84,6 +87,8 @@ services:
     environment:
       <<: *backend-env
       CORS_ORIGINS: '["http://localhost:3000", "http://frontend:3000"]'
+      # Studio photo token: sending item photos to Cloudflare is opt-in (see x-backend-env)
+      STUDIO_PHOTO_API_TOKEN: ${STUDIO_PHOTO_API_TOKEN:-}
       OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
@@ -165,6 +170,8 @@ services:
       <<: *backend-env
       IMAGE_WORKER_CONCURRENCY: ${IMAGE_WORKER_CONCURRENCY:-1}
       BG_REMOVAL_API_KEY: ${BG_REMOVAL_API_KEY:-}
+      # Studio photo token: sending item photos to Cloudflare is opt-in (see x-backend-env)
+      STUDIO_PHOTO_API_TOKEN: ${STUDIO_PHOTO_API_TOKEN:-}
     volumes:
       - wardrobe_data:/data/wardrobe
       - rembg_models:/opt/rembg/models

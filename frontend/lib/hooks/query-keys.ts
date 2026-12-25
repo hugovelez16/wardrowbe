@@ -34,6 +34,7 @@ export const queryKeys = {
       [...ITEMS, filters, page, pageSize] as const,
   },
   item: (itemId: string) => [...ITEM, itemId] as const,
+  studioPhotoError: (itemId: string) => ['studio-photo-error', itemId] as const,
   everyItem: ITEM,
   itemTypes: ['item-types'] as const,
   colorDistribution: ['color-distribution'] as const,

@@ -138,6 +138,7 @@
   "SOURCE_ARCHIVED": "Cet article est déjà archivé, sa photo ne peut donc plus être divisée.",
   "SOURCE_BUSY": "Cette photo est encore en cours de rotation ou de suppression de l'arrière-plan. Réessayez une fois l'opération terminée.",
   "SOURCE_ITEM_UNAVAILABLE": "L'article d'origine est introuvable ou indisponible.",
+  "STUDIO_PHOTO_UNAVAILABLE": "Les photos de studio sont temporairement indisponibles. Réessayez plus tard.",
   "STUDIO_UNAVAILABLE": "Le studio est temporairement indisponible. Les fonctions d'IA continuent de fonctionner.",
   "UNSUPPORTED_IMAGE_TYPE": "Ce type d'image n'est pas pris en charge. Utilisez une photo JPEG, PNG ou WebP.",
   "UNSUPPORTED_LOCALE": "Cette langue n'est pas prise en charge.",

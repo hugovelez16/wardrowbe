@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useQueries, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import {
   api,
@@ -22,6 +22,8 @@ import {
   WashHistoryEntry,
   ItemImage,
   RemoveBackgroundQueuedResponse,
+  StudioPhotoQueuedResponse,
+  StudioPhotoStatus,
   TaggingProgress,
 } from '@/lib/types';
 import { applyItemEdits, type ItemEdits } from '@/lib/tag-edits';
@@ -324,6 +326,50 @@ export function useRemoveBackground() {
   });
 }
 
+// Drops the last studio photo failure, so the reason of an earlier job never shows for a new one.
+export function clearStudioPhotoError(queryClient: QueryClient, itemId: string) {
+  queryClient.setQueryData<StudioPhotoStatus | null>(queryKeys.studioPhotoError(itemId), null);
+}
+
+export function useStudioPhoto() {
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+
+  return useMutation({
+    mutationFn: async (itemId: string) => {
+      applySessionToken(session);
+      return api.post<StudioPhotoQueuedResponse>(`/items/${itemId}/studio-photo`);
+    },
+    onSuccess: (_, itemId) => {
+      const markQueued = (item: Item): Item =>
+        item.id === itemId
+          ? { ...item, status: 'processing', processing_kind: 'studio_photo' }
+          : item;
+      queryClient.setQueriesData({ queryKey: queryKeys.items.all }, (old: ItemListResponse | undefined) =>
+        old?.items ? { ...old, items: old.items.map(markQueued) } : old
+      );
+      queryClient.setQueryData<Item>(queryKeys.item(itemId), (old) => old && markQueued(old));
+      clearStudioPhotoError(queryClient, itemId);
+      invalidateItemCaches(queryClient, itemId);
+    },
+  });
+}
+
+// The reason the last studio photo job failed, or null. Only asked while the item is not processing.
+// staleTime 0 (not the app-wide default) so every time the query is enabled again, e.g. when a
+// job ends, the reason is asked afresh instead of reusing a value cached a moment before.
+export function useStudioPhotoError(itemId: string, enabled: boolean) {
+  const { status } = useSession();
+  useSetTokenIfAvailable();
+
+  return useQuery({
+    queryKey: queryKeys.studioPhotoError(itemId),
+    queryFn: ({ signal }) => api.get<StudioPhotoStatus>(`/items/${itemId}/studio-photo`, { signal }),
+    enabled: enabled && !!itemId && status !== 'loading',
+    staleTime: 0,
+  });
+}
+
 export function useRestoreOriginal() {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -334,6 +380,7 @@ export function useRestoreOriginal() {
       return api.post<Item>(`/items/${id}/restore-original`);
     },
     onSuccess: (_, id) => {
+      clearStudioPhotoError(queryClient, id);
       invalidatePrimaryImageQueries(queryClient, id);
     },
   });
@@ -371,6 +418,7 @@ export function useReplaceItemImage() {
       return response.json() as Promise<Item>;
     },
     onSuccess: (_, variables) => {
+      clearStudioPhotoError(queryClient, variables.itemId);
       invalidatePrimaryImageQueries(queryClient, variables.itemId);
     },
   });
@@ -1188,12 +1236,15 @@ export function mergeBulkUploadResponses(responses: BulkUploadResponse[]): BulkU
 
 export function tagProcessingLabel(
   item: Pick<Item, 'ai_started_at' | 'processing_kind'>
-): 'queued' | 'analyzing' | 'removing_background' | 'rotating' {
+): 'queued' | 'analyzing' | 'removing_background' | 'rotating' | 'studio_photo' {
   if (item.processing_kind === 'background_removal') {
     return 'removing_background';
   }
   if (item.processing_kind === 'rotate') {
     return 'rotating';
+  }
+  if (item.processing_kind === 'studio_photo') {
+    return 'studio_photo';
   }
   return item.ai_started_at ? 'analyzing' : 'queued';
 }

@@ -9,6 +9,7 @@ import { SLOW_STALE_TIME } from '@/lib/hooks/query-timing';
 
 interface Features {
   background_removal: boolean;
+  studio_photo?: boolean;
   max_upload_size_mb: number;
   max_bulk_upload_count?: number;
   ai_ui_enabled?: boolean;

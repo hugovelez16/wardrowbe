@@ -63,6 +63,8 @@ from app.schemas.item import (
     RemoveBackgroundQueuedResponse,
     RemoveBackgroundRequest,
     ReorderImagesRequest,
+    StudioPhotoQueuedResponse,
+    StudioPhotoStatusResponse,
     TaggingProgressResponse,
     WashHistoryResponse,
     failure_reason,
@@ -72,6 +74,7 @@ from app.services.export_service import ExportService, ExportTooLargeError
 from app.services.image_service import ImageService
 from app.services.item_service import ImageJobClaim, ItemService, TagVocabularyError
 from app.services.link_import_service import IMAGE_TYPES, LinkImportError
+from app.services.studio_photo import is_available as studio_photo_available
 from app.utils.auth import get_current_user
 from app.utils.errors import CodedHTTPException, CodedValueError, http_error
 from app.utils.rate_limit import rate_limit_by_user
@@ -86,6 +89,7 @@ from app.utils.timezone import (
 from app.utils.uploads import UploadTooLargeError, read_upload_within_limit
 from app.workers.queues import IMAGE_QUEUE, TAGGING_QUEUE, queue_for_kind
 from app.workers.settings import get_redis_settings
+from app.workers.studio_photo import studio_photo_error_key
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -934,6 +938,9 @@ async def bulk_cancel_analysis(
             await redis.aclose()
 
     processing_ids = [item.id for item in processing_items]
+    studio_ids = [
+        item.id for item in processing_items if item.processing_kind == ProcessingKind.studio_photo
+    ]
     result = await db.execute(
         update(ClothingItem)
         .where(
@@ -949,6 +956,7 @@ async def bulk_cancel_analysis(
         )
     )
     await db.commit()
+    await _forget_studio_errors(studio_ids)
 
     return BulkCancelAnalysisResponse(
         cancelled=result.rowcount,
@@ -1212,6 +1220,7 @@ def _tagging_scope(user_id: UUID) -> tuple:
         # which every ordinary tagging item has, stays included.
         ClothingItem.processing_kind.is_distinct_from(ProcessingKind.background_removal),
         ClothingItem.processing_kind.is_distinct_from(ProcessingKind.rotate),
+        ClothingItem.processing_kind.is_distinct_from(ProcessingKind.studio_photo),
     )
 
 
@@ -1803,6 +1812,7 @@ async def cancel_item_analysis(
 
     if item.status != ItemStatus.processing:
         return ItemResponse.model_validate(item)
+    cancels_studio = item.processing_kind == ProcessingKind.studio_photo
 
     if item.ai_job_id:
         redis = None
@@ -1829,6 +1839,8 @@ async def cancel_item_analysis(
         .values(status=ItemStatus.ready, ai_job_id=None, ai_started_at=None, processing_kind=None)
     )
     await db.commit()
+    if cancels_studio:
+        await _forget_studio_errors([item.id])
     # updated_at is recomputed by a DB-side trigger on UPDATE, so the Core update()
     # above leaves the in-memory value stale; refresh it explicitly alongside the
     # columns we changed instead of a bare refresh(), which would also expire the
@@ -1960,6 +1972,112 @@ async def remove_item_background(
     return RemoveBackgroundQueuedResponse(job_id=claim.job_id)
 
 
+async def _forget_studio_errors(item_ids: list[UUID]) -> None:
+    """Drop the last studio photo failure of these items.
+
+    Used once the photo was replaced by hand or its job was cancelled. Best
+    effort: a Redis outage only leaves a stale error code for up to a day, and
+    must not fail the request.
+    """
+    if not item_ids:
+        return
+    redis = None
+    try:
+        redis = await create_pool(get_redis_settings())
+        await redis.delete(*(studio_photo_error_key(item_id) for item_id in item_ids))
+    except Exception as e:
+        logger.warning(f"Could not clear the studio photo errors: {e}")
+    finally:
+        if redis:
+            await redis.aclose()
+
+
+@router.post("/{item_id}/studio-photo", response_model=StudioPhotoQueuedResponse)
+async def start_studio_photo(
+    item_id: UUID,
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> StudioPhotoQueuedResponse:
+    item_service = ItemService(db)
+    item = await item_service.get_by_id(item_id, current_user.id)
+
+    if not item:
+        raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "ITEM_NOT_FOUND", "Item not found")
+
+    if not studio_photo_available():
+        raise CodedHTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "STUDIO_PHOTO_UNAVAILABLE",
+            "Studio photos are not configured",
+        )
+
+    if not item.image_path:
+        raise CodedHTTPException(
+            status.HTTP_400_BAD_REQUEST, "ITEM_HAS_NO_IMAGE", "Item has no image"
+        )
+
+    _refuse_archived(item)
+
+    # Each request is a paid call to the provider, so the quota is per user and per day.
+    await rate_limit_by_user(current_user.id, "studio_photo", max_requests=20, window_seconds=86400)
+
+    claim = await item_service.claim_for_image_job(
+        item.id, current_user.id, ProcessingKind.studio_photo
+    )
+    if claim is None:
+        raise CodedHTTPException(
+            status.HTTP_409_CONFLICT, "ITEM_BUSY", "Item has an image job in progress"
+        )
+    await db.commit()
+
+    redis = None
+    try:
+        redis = await create_pool(get_redis_settings())
+        await redis.delete(studio_photo_error_key(item.id))
+        job = await redis.enqueue_job(
+            "studio_photo_item_job",
+            str(item.id),
+            _job_id=claim.job_id,
+            _queue_name=IMAGE_QUEUE,
+            final_status=claim.final_status.value,
+        )
+        if job is None:
+            raise RuntimeError("enqueue_job returned None")
+    except Exception as e:
+        logger.error(f"Failed to queue studio photo for {item.id}: {e}")
+        await item_service.release_image_job_claim(item.id, claim)
+        await db.commit()
+        raise CodedHTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "JOB_QUEUE_UNAVAILABLE",
+            "Failed to queue studio photo",
+        ) from None
+    finally:
+        if redis:
+            await redis.aclose()
+
+    return StudioPhotoQueuedResponse(job_id=claim.job_id)
+
+
+@router.get("/{item_id}/studio-photo", response_model=StudioPhotoStatusResponse)
+async def get_studio_photo_status(
+    item_id: UUID,
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> StudioPhotoStatusResponse:
+    item = await ItemService(db).get_by_id(item_id, current_user.id)
+
+    if not item:
+        raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "ITEM_NOT_FOUND", "Item not found")
+
+    redis = await create_pool(get_redis_settings())
+    try:
+        raw = await redis.get(studio_photo_error_key(item.id))
+    finally:
+        await redis.aclose()
+    return StudioPhotoStatusResponse(error_code=raw.decode() if raw is not None else None)
+
+
 @router.post("/{item_id}/restore-original", response_model=ItemResponse)
 async def restore_item_original(
     item_id: UUID,
@@ -1993,6 +2111,7 @@ async def restore_item_original(
             "Failed to restore original image",
         ) from None
 
+    await _forget_studio_errors([item.id])
     return ItemResponse.model_validate(item)
 
 
@@ -2056,6 +2175,7 @@ async def replace_item_image(
     # Old files are removed only after the new paths are committed, so a failed
     # commit cannot leave the item pointing at deleted files
     image_service.delete_images(old_paths)
+    await _forget_studio_errors([item.id])
 
     return ItemResponse.model_validate(item)
 

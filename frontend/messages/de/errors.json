@@ -138,6 +138,7 @@
   "SOURCE_ARCHIVED": "Dieser Artikel ist bereits archiviert, daher kann sein Foto nicht erneut aufgeteilt werden.",
   "SOURCE_BUSY": "Dieses Foto wird noch gedreht oder sein Hintergrund wird entfernt. Versuche es erneut, sobald das fertig ist.",
   "SOURCE_ITEM_UNAVAILABLE": "Das Ausgangsstück wurde nicht gefunden oder ist nicht verfügbar.",
+  "STUDIO_PHOTO_UNAVAILABLE": "Studiofotos sind vorübergehend nicht verfügbar. Versuche es später erneut.",
   "STUDIO_UNAVAILABLE": "Das Studio ist vorübergehend nicht verfügbar. Die KI-Funktionen laufen weiterhin.",
   "UNSUPPORTED_IMAGE_TYPE": "Dieser Bildtyp wird nicht unterstützt. Nutze ein Foto im Format JPEG, PNG oder WebP.",
   "UNSUPPORTED_LOCALE": "Diese Sprache wird nicht unterstützt.",

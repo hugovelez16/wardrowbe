@@ -454,6 +454,16 @@ class RemoveBackgroundQueuedResponse(BaseModel):
     job_id: str
 
 
+class StudioPhotoQueuedResponse(BaseModel):
+    status: Literal["queued"] = "queued"
+    job_id: str
+
+
+class StudioPhotoStatusResponse(BaseModel):
+    # Code of the last studio photo failure (quota, blocked, network, failed), if any.
+    error_code: str | None
+
+
 class LogWashRequest(BaseModel):
     washed_at: date | None = None  # If None, use user's timezone to determine today
     method: str | None = Field(None, max_length=50)
