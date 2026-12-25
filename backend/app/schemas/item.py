@@ -469,3 +469,26 @@ class WashHistoryResponse(BaseModel):
     method: str | None = None
     notes: str | None = None
     created_at: datetime
+
+
+class LinkPreviewRequest(BaseModel):
+    url: str = Field(max_length=2048)
+
+
+class LinkPreviewResponse(BaseModel):
+    source_url: str
+    name: str | None = None
+    brand: str | None = None
+    images: list[str] = Field(default_factory=list)
+
+
+class LinkImportRequest(BaseModel):
+    url: str = Field(max_length=2048)
+    image_url: str = Field(max_length=2048)
+    name: str | None = Field(None, max_length=100)
+    brand: str | None = Field(None, max_length=100)
+    notes: str | None = Field(None, max_length=2000)
+    type: str | None = Field(None, max_length=50)
+    subtype: str | None = Field(None, max_length=50)
+    favorite: bool = False
+    skip_ai: bool = False

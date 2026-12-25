@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import mimetypes
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -54,6 +55,9 @@ from app.schemas.item import (
     ItemListResponse,
     ItemResponse,
     ItemUpdate,
+    LinkImportRequest,
+    LinkPreviewRequest,
+    LinkPreviewResponse,
     LogWashRequest,
     LogWearRequest,
     RemoveBackgroundQueuedResponse,
@@ -63,9 +67,11 @@ from app.schemas.item import (
     WashHistoryResponse,
     failure_reason,
 )
+from app.services import link_import_service
 from app.services.export_service import ExportService, ExportTooLargeError
 from app.services.image_service import ImageService
 from app.services.item_service import ImageJobClaim, ItemService, TagVocabularyError
+from app.services.link_import_service import IMAGE_TYPES, LinkImportError
 from app.utils.auth import get_current_user
 from app.utils.errors import CodedHTTPException, CodedValueError, http_error
 from app.utils.rate_limit import rate_limit_by_user
@@ -229,12 +235,31 @@ async def create_item(
         favorite=favorite,
     )
 
-    # Validate and process image
-    image_service = ImageService()
-    item_service = ItemService(db)
-
     content = await _read_image_or_413(image)
     content_type = image.content_type or "application/octet-stream"
+
+    return await _create_item_from_image(
+        db,
+        current_user,
+        item_data,
+        content,
+        content_type,
+        image.filename or "upload.jpg",
+        skip_ai,
+    )
+
+
+async def _create_item_from_image(
+    db: AsyncSession,
+    user: User,
+    item_data: ItemCreate,
+    content: bytes,
+    content_type: str,
+    filename: str,
+    skip_ai: bool,
+) -> ItemResponse:
+    image_service = ImageService()
+    item_service = ItemService(db)
 
     if not image_service.validate_image(content, content_type):
         raise CodedHTTPException(
@@ -245,8 +270,8 @@ async def create_item(
 
     # Compute hash and check for duplicates BEFORE storing
     try:
-        image_hash = image_service.compute_phash(content, image.filename or "upload.jpg")
-        existing = await item_service.find_duplicate_by_hash(current_user.id, image_hash)
+        image_hash = image_service.compute_phash(content, filename)
+        existing = await item_service.find_duplicate_by_hash(user.id, image_hash)
         if existing:
             raise CodedHTTPException(
                 status.HTTP_409_CONFLICT,
@@ -262,15 +287,15 @@ async def create_item(
     # Process and store image
     try:
         image_paths = await image_service.process_and_store(
-            user_id=current_user.id,
+            user_id=user.id,
             image_data=content,
-            original_filename=image.filename or "upload.jpg",
+            original_filename=filename,
         )
     except ValueError as e:
         raise http_error(status.HTTP_400_BAD_REQUEST, e, "INVALID_IMAGE") from None
 
     item = await item_service.create(
-        user_id=current_user.id,
+        user_id=user.id,
         item_data=item_data,
         image_paths=image_paths,
     )
@@ -304,6 +329,83 @@ async def create_item(
         item = await item_service.mark_pending(item, set_ready=True)
 
     return ItemResponse.model_validate(item)
+
+
+_LINK_ERROR_STATUS: dict[str, int] = {
+    "LINK_URL_INVALID": status.HTTP_400_BAD_REQUEST,
+    "LINK_URL_BLOCKED": status.HTTP_400_BAD_REQUEST,
+    "LINK_FETCH_FAILED": status.HTTP_502_BAD_GATEWAY,
+    "LINK_TOO_LARGE": status.HTTP_413_CONTENT_TOO_LARGE,
+    "LINK_CONTENT_TYPE": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "LINK_NO_DATA": status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
+
+
+def _link_import_http_error(exc: LinkImportError) -> CodedHTTPException:
+    status_code = _LINK_ERROR_STATUS.get(exc.code, status.HTTP_502_BAD_GATEWAY)
+    return http_error(status_code, exc, "LINK_FETCH_FAILED")
+
+
+def _linked_image_filename(content_type: str) -> str:
+    return f"link-import{mimetypes.guess_extension(content_type) or '.jpg'}"
+
+
+@router.post("/import-link/preview", response_model=LinkPreviewResponse)
+async def preview_item_link(
+    payload: LinkPreviewRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> LinkPreviewResponse:
+    await rate_limit_by_user(
+        str(current_user.id), "link_import_preview", max_requests=20, window_seconds=60
+    )
+    try:
+        product = await link_import_service.preview(payload.url)
+    except LinkImportError as e:
+        raise _link_import_http_error(e) from None
+    return LinkPreviewResponse(
+        source_url=payload.url,
+        name=product.name,
+        brand=product.brand,
+        images=product.images,
+    )
+
+
+@router.post("/import-link", response_model=ItemResponse, status_code=status.HTTP_201_CREATED)
+async def import_item_from_link(
+    payload: LinkImportRequest,
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> ItemResponse:
+    await rate_limit_by_user(
+        str(current_user.id), "link_import", max_requests=20, window_seconds=60
+    )
+    item_data = ItemCreate(
+        type=payload.type or "unknown",
+        subtype=payload.subtype,
+        name=payload.name,
+        brand=payload.brand,
+        notes=payload.notes,
+        favorite=payload.favorite,
+    )
+    try:
+        fetched = await link_import_service.fetch(
+            payload.image_url,
+            max_bytes=settings.max_upload_size_mb * 1024 * 1024,
+            allowed_types=IMAGE_TYPES,
+        )
+    except LinkImportError as e:
+        raise _link_import_http_error(e) from None
+
+    content_type = fetched.content_type.split(";")[0].strip().lower()
+    return await _create_item_from_image(
+        db,
+        current_user,
+        item_data,
+        fetched.body,
+        content_type,
+        _linked_image_filename(content_type),
+        payload.skip_ai,
+    )
 
 
 @router.post("/bulk", response_model=BulkUploadResponse, status_code=status.HTTP_201_CREATED)

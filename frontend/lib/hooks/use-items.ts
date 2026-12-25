@@ -196,6 +196,49 @@ export function useCreateItem() {
   });
 }
 
+export interface LinkImportPreview {
+  source_url: string;
+  name: string | null;
+  brand: string | null;
+  images: string[];
+}
+
+export interface LinkImportInput {
+  url: string;
+  image_url: string;
+  name?: string;
+  brand?: string;
+  notes?: string;
+  type?: string;
+  skip_ai?: boolean;
+}
+
+export function usePreviewLinkImport() {
+  const { data: session } = useSession();
+
+  return useMutation({
+    mutationFn: async (url: string) => {
+      applySessionToken(session);
+      return api.post<LinkImportPreview>('/items/import-link/preview', { url });
+    },
+  });
+}
+
+export function useImportLink() {
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+
+  return useMutation({
+    mutationFn: async (input: LinkImportInput) => {
+      applySessionToken(session);
+      return api.post<Item>('/items/import-link', input);
+    },
+    onSuccess: () => {
+      invalidateItemListCaches(queryClient);
+    },
+  });
+}
+
 export function useUpdateItem() {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
