@@ -146,6 +146,35 @@ services:
     networks:
       - wardrobe_net
 
+  # Opt-in bridge that exposes an OpenAI-compatible API and runs `claude -p`.
+  # Enable with COMPOSE_PROFILES=claude-bridge and point AI_BASE_URL at
+  # http://claude-bridge:8080/v1. It publishes no port: only services on
+  # wardrobe_net reach it. CLAUDE_CODE_OAUTH_TOKEN is a secret and never versioned.
+  claude-bridge:
+    image: ghcr.io/hugovelez16/wardrowbe:claude-bridge-latest
+    container_name: wardrobe_claude_bridge
+    profiles:
+      - claude-bridge
+    restart: unless-stopped
+    environment:
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:?Set CLAUDE_CODE_OAUTH_TOKEN to use claude-bridge}
+      BRIDGE_API_KEY: ${AI_API_KEY:-}
+      BRIDGE_MAX_CONCURRENCY: ${BRIDGE_MAX_CONCURRENCY:-2}
+      BRIDGE_TIMEOUT_SECONDS: ${BRIDGE_TIMEOUT_SECONDS:-120}
+      BRIDGE_DEFAULT_MODEL: ${BRIDGE_DEFAULT_MODEL:-sonnet}
+    read_only: true
+    pids_limit: 256
+    mem_limit: 1g
+    tmpfs:
+      - /tmp:size=64m
+      - /home/bridge:uid=1000,gid=1000,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - wardrobe_net
+
   # Local image work (rotation, background removal) on its own queue, so a bulk
   # batch of it cannot block AI tagging behind it.
   image-worker:
