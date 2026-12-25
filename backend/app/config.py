@@ -147,6 +147,9 @@ class Settings(BaseSettings):
     # Storage
     storage_path: str = Field(default="/data/wardrobe")
     max_upload_size_mb: int = Field(default=50, ge=1)
+    # Link import: total time budget for one fetch and the cap for a fetched product page.
+    link_import_timeout_seconds: float = Field(default=10.0, gt=0)
+    link_import_max_html_mb: int = Field(default=2, ge=1)
     max_bulk_upload_count: int = Field(default=20)
     # Byte size is a poor proxy for decode cost: a 3.8MB JPEG can be 108MP,
     # which needs ~324MB per full-resolution RGB buffer and several exist at
