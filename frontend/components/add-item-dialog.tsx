@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Upload, X, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon } from 'lucide-react';
+import { Upload, X, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon, Link } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -38,10 +38,12 @@ import {
 import {
   useCreateItem,
   useBulkCreateItems,
+  usePreviewLinkImport,
+  useImportLink,
   BulkUploadResponse,
   type BulkUploadResult,
 } from '@/lib/hooks/use-items';
-import { translateCode, type ErrorTranslator } from '@/lib/errors';
+import { translateCode, useDescribeError, type ErrorTranslator } from '@/lib/errors';
 import { useClothingTypes, useClothingColors } from '@/lib/hooks/use-translated-constants';
 import { ACCEPTED_IMAGE_TYPES } from '@/lib/image-types';
 import { useTranslations } from 'next-intl';
@@ -76,6 +78,14 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
   const [primaryColor, setPrimaryColor] = useState('');
   const [notes, setNotes] = useState('');
 
+  // Link import state
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkCandidates, setLinkCandidates] = useState<string[] | null>(null);
+  const [linkImage, setLinkImage] = useState<string | null>(null);
+  const [linkName, setLinkName] = useState('');
+  const [linkBrand, setLinkBrand] = useState('');
+  const [linkError, setLinkError] = useState<string | null>(null);
+
   // Bulk upload state
   const [bulkFiles, setBulkFiles] = useState<FileWithPreview[]>([]);
   const [bulkResult, setBulkResult] = useState<BulkUploadResponse | null>(null);
@@ -88,6 +98,9 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
 
   const createItem = useCreateItem();
   const bulkCreateItems = useBulkCreateItems();
+  const previewLink = usePreviewLinkImport();
+  const importLink = useImportLink();
+  const describeError = useDescribeError();
 
   // Cleanup blob URLs on unmount to prevent memory leaks
   useEffect(() => {
@@ -223,6 +236,45 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
     }
   };
 
+  const handleLinkFetch = async () => {
+    const url = linkUrl.trim();
+    if (!url) return;
+
+    setLinkError(null);
+    setLinkCandidates(null);
+    setLinkImage(null);
+    try {
+      const preview = await previewLink.mutateAsync(url);
+      if (preview.images.length === 0) {
+        setLinkError(t('link.genericError'));
+        return;
+      }
+      setLinkCandidates(preview.images);
+      setLinkImage(preview.images[0]);
+      setLinkName(preview.name ?? '');
+      setLinkBrand(preview.brand ?? '');
+    } catch (error) {
+      setLinkError(describeError(error, t('link.genericError')));
+    }
+  };
+
+  const handleLinkSubmit = async () => {
+    if (!linkImage) return;
+
+    setLinkError(null);
+    try {
+      await importLink.mutateAsync({
+        url: linkUrl.trim(),
+        image_url: linkImage,
+        name: linkName.trim() || undefined,
+        brand: linkBrand.trim() || undefined,
+      });
+      handleClose();
+    } catch (error) {
+      setLinkError(describeError(error, t('link.genericError')));
+    }
+  };
+
   const handleClose = () => {
     // Single upload cleanup
     setFile(null);
@@ -232,6 +284,14 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
     setBrand('');
     setPrimaryColor('');
     setNotes('');
+
+    // Link import cleanup
+    setLinkUrl('');
+    setLinkCandidates(null);
+    setLinkImage(null);
+    setLinkName('');
+    setLinkBrand('');
+    setLinkError(null);
 
     // Bulk upload cleanup - also clean up from the ref
     bulkFiles.forEach((f) => {
@@ -285,9 +345,13 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="single">{t('singleItem')}</TabsTrigger>
             <TabsTrigger value="bulk">{t('bulkUpload')}</TabsTrigger>
+            <TabsTrigger value="link">
+              <Link className="mr-2 h-4 w-4" />
+              {t('link.tab')}
+            </TabsTrigger>
           </TabsList>
 
           {/* Single Item Upload */}
@@ -608,6 +672,111 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
                   </Button>
                 </div>
               </div>
+            )}
+          </TabsContent>
+
+          {/* Link Import */}
+          <TabsContent value="link" className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="link-url">{t('link.urlLabel')}</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="link-url"
+                  type="url"
+                  value={linkUrl}
+                  onChange={(e) => setLinkUrl(e.target.value)}
+                  placeholder={t('link.urlPlaceholder')}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleLinkFetch}
+                  disabled={!linkUrl.trim() || previewLink.isPending}
+                >
+                  {previewLink.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {t('link.fetching')}
+                    </>
+                  ) : (
+                    t('link.fetch')
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            {linkError && (
+              <div className="space-y-2 rounded-md border border-destructive/30 bg-destructive/5 p-3">
+                <p role="alert" className="text-sm text-destructive">
+                  {linkError}
+                </p>
+                <div data-testid="link-fallback-hint" className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-muted-foreground">{t('link.fallbackHint')}</p>
+                  <Button type="button" variant="outline" size="sm" onClick={() => setActiveTab('single')}>
+                    {t('link.goToUpload')}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {linkCandidates && linkCandidates.length > 0 && (
+              <>
+                <div
+                  role="radiogroup"
+                  aria-label={t('link.chooseImage')}
+                  className="grid grid-cols-3 gap-2"
+                >
+                  {linkCandidates.map((url, index) => {
+                    const selected = linkImage === url;
+                    return (
+                      <button
+                        key={url}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setLinkImage(url)}
+                        className={`rounded-md border-2 p-1 transition-colors ${
+                          selected ? 'border-primary' : 'border-transparent hover:border-primary/50'
+                        }`}
+                      >
+                        <img
+                          src={url}
+                          alt={t('link.imageAlt', { index: index + 1 })}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          className="w-full aspect-square object-contain rounded bg-white"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="link-name">{t('link.nameLabel')}</Label>
+                  <Input id="link-name" value={linkName} onChange={(e) => setLinkName(e.target.value)} />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="link-brand">{t('link.brandLabel')}</Label>
+                  <Input id="link-brand" value={linkBrand} onChange={(e) => setLinkBrand(e.target.value)} />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button type="button" variant="outline" onClick={handleCloseRequest}>
+                    {tc('cancel')}
+                  </Button>
+                  <Button type="button" onClick={handleLinkSubmit} disabled={!linkImage || importLink.isPending}>
+                    {importLink.isPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {t('link.saving')}
+                      </>
+                    ) : (
+                      t('link.save')
+                    )}
+                  </Button>
+                </div>
+              </>
             )}
           </TabsContent>
         </Tabs>
