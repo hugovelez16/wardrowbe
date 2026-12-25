@@ -12,6 +12,7 @@ from pillow_heif import register_heif_opener
 
 from app.config import get_settings
 from app.services import background_removal
+from app.services.studio_photo import get_studio_provider, prepare_input
 from app.utils.errors import Coded, CodedValueError
 
 logger = logging.getLogger(__name__)
@@ -328,6 +329,20 @@ class ImageService:
 
         paths = self._write_variants(background.convert("RGB"), _folder_of(image_path))
         paths["original_image_path"] = backup_path or image_path
+        return paths
+
+    def studio_photo(self, image_path: str, backup_path: str | None = None) -> dict[str, str]:
+        """Replace the photo with a generated studio shot and return its columns.
+
+        The generation always starts from the backup when there is one, so repeated
+        runs never compound. Errors are raised as StudioPhotoError.
+        """
+        source_path = backup_path or image_path
+        prepared = prepare_input(Image.open(self._source(source_path)).convert("RGB"))
+        generated = get_studio_provider().generate(prepared)
+
+        paths = self._write_variants(generated, _folder_of(image_path))
+        paths["original_image_path"] = source_path
         return paths
 
     def restore_original(self, backup_path: str) -> dict[str, str]:

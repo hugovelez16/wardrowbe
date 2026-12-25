@@ -7,6 +7,7 @@ from app.workers.db import close_db, init_db
 from app.workers.queues import IMAGE_QUEUE
 from app.workers.rotation import rotate_item_image_job
 from app.workers.settings import get_redis_settings
+from app.workers.studio_photo import studio_photo_item_job
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,7 @@ class ImageWorkerSettings:
     functions = [
         rotate_item_image_job,
         remove_item_background_job,
+        studio_photo_item_job,
     ]
 
     on_startup = startup

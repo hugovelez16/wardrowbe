@@ -45,6 +45,7 @@ class TaggingStatus(enum.StrEnum):
 class ProcessingKind(enum.StrEnum):
     rotate = "rotate"
     background_removal = "background_removal"
+    studio_photo = "studio_photo"
 
 
 class TaggedBy(enum.StrEnum):
