@@ -35,13 +35,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [backend, frontend]
+        service: [backend, frontend, claude-bridge]
         platform: [linux/amd64, linux/arm64]
         include:
           - service: backend
             context: ./backend
           - service: frontend
             context: ./frontend
+          - service: claude-bridge
+            context: ./claude-bridge
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -114,7 +116,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [backend, frontend]
+        service: [backend, frontend, claude-bridge]
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
