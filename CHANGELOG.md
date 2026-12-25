@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.0](https://github.com/hugovelez16/wardrowbe/compare/wardrowbe-v1.16.0...wardrowbe-v1.17.0) (2026-12-25)
+
+
+### ✨ Features
+
+* **backend:** anade foto de estudio de prendas con Cloudflare Workers AI ([3a837c6](https://github.com/hugovelez16/wardrowbe/commit/3a837c64ba6d63b0d402ff37c3185143cd035ce4))
+* **backend:** anade foto de estudio de prendas con Cloudflare Workers AI ([cca2a48](https://github.com/hugovelez16/wardrowbe/commit/cca2a48f4daa40d6cc715246e3673093cc727db5))
+* **backend:** importa prendas desde el enlace del producto ([3c41952](https://github.com/hugovelez16/wardrowbe/commit/3c419521c45141e66cbb7f52e74a336a4ede49cc))
+* **backend:** importa prendas desde el enlace del producto ([4f8ab57](https://github.com/hugovelez16/wardrowbe/commit/4f8ab57d958936ee1a84cbce921d5f428ce86767))
+* **claude-bridge:** anade puente compatible con openai que ejecuta claude -p ([8f52516](https://github.com/hugovelez16/wardrowbe/commit/8f52516f8f59efcfc73229ce5113f8038c3dbc83))
+* **claude-bridge:** anade puente compatible con openai que ejecuta claude -p ([d70781a](https://github.com/hugovelez16/wardrowbe/commit/d70781ae172b0ef3ea57f4b452697748bcdcfc0a))
+* **frontend:** anade el boton de foto de estudio ([0a6a6c6](https://github.com/hugovelez16/wardrowbe/commit/0a6a6c6bb048341db9a4834c145f3486d76c4c41))
+* **frontend:** anade la pestana de importacion por enlace ([92a98c4](https://github.com/hugovelez16/wardrowbe/commit/92a98c49dd7b06ef5275f1ed40ad1cee64c3252e))
+
+
+### 🐛 Bug Fixes
+
+* **deploy:** monta la CA privada para el proveedor OIDC ([ef774db](https://github.com/hugovelez16/wardrowbe/commit/ef774db1e12f54202426dfa3aacdfe4e0d7f461e))
+* **deploy:** monta la CA privada para el proveedor OIDC ([f3e5db6](https://github.com/hugovelez16/wardrowbe/commit/f3e5db6b52c775edd90190862fa84fc38638fbc0))
+
+
+### 📝 Documentation
+
+* **deploy:** documenta el puente de claude ([155fe11](https://github.com/hugovelez16/wardrowbe/commit/155fe119e3186aac0cacf394ec79aa9354936cbe))
+
+
+### 👷 CI/CD
+
+* **workflows:** construye, prueba y publica la imagen de claude-bridge ([4c8038f](https://github.com/hugovelez16/wardrowbe/commit/4c8038f4b55d36d2f9a3b56a61056a0dd7554384))
+
+
+### 📦 Build
+
+* **deploy:** anade el servicio claude-bridge al compose de produccion ([0eb3ece](https://github.com/hugovelez16/wardrowbe/commit/0eb3ece7ffd1ace089ce8e50a5b5f0b8b81d9647))
+* **deploy:** configura las variables de la foto de estudio ([e4cf610](https://github.com/hugovelez16/wardrowbe/commit/e4cf6108f522df32cf5d8ce01f104c82f420c900))
+
 ## [1.16.0](https://github.com/hugovelez16/wardrowbe/compare/wardrowbe-v1.15.0...wardrowbe-v1.16.0) (2026-12-24)
 
 
