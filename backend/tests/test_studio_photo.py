@@ -172,8 +172,15 @@ def _no_real_http(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _rembg_identity(monkeypatch):
-    """Simulated rembg: the whole photo is the subject. Tests override it when they need more."""
-    monkeypatch.setattr(RembgProvider, "remove", lambda self, image: image.convert("RGBA"))
+    """Simulated rembg. A 1024x1024 image (the generated shot) gets an empty mask, so no colour
+    correction applies; any other image is all subject. Tests override it when they need more."""
+
+    def fake_remove(self, image):
+        if image.size == (1024, 1024):
+            return Image.new("RGBA", image.size, (0, 0, 0, 0))
+        return image.convert("RGBA")
+
+    monkeypatch.setattr(RembgProvider, "remove", fake_remove)
 
 
 @pytest.fixture
@@ -585,6 +592,133 @@ class TestImageServiceStudioPhoto:
         restored = svc.restore_original(second["original_image_path"])
 
         assert _color_close(_center_of(restored["image_path"]), GREEN)
+
+
+# ---------------------------------------------------------------- colour correction
+
+OLIVE = (85, 95, 40)  # dark garment in the original photo
+OLIVE_LIGHT = (150, 165, 95)  # same hue, lighter, as the generator returns it
+PRINT_COLOR = (240, 240, 232)  # light print inside the garment
+ORIGIN_SIZE = (400, 600)
+SHOT_SIZE = (1024, 1024)
+ORIGIN_GARMENT = (120, 150, 280, 450)
+SHOT_GARMENT = (256, 256, 768, 896)
+SHOT_GARMENT_SAMPLE = (300, 600, 700, 800)  # garment area below the print
+SHOT_PRINT = (400, 420, 624, 520)
+SHOT_BACKGROUND = (0, 0, 1024, 200)
+
+
+def _median_rgb(image: Image.Image, box: tuple[int, int, int, int]) -> tuple[int, ...]:
+    """Per-channel median of a region, read from its histograms."""
+    region = image.convert("RGB").crop(box)
+    medians = []
+    for band in region.split():
+        histogram = band.histogram()
+        half = sum(histogram) / 2
+        seen = 0
+        for value, count in enumerate(histogram):
+            seen += count
+            if seen >= half:
+                medians.append(value)
+                break
+    return tuple(medians)
+
+
+def _stored_median(relative_path: str, box: tuple[int, int, int, int]) -> tuple[int, ...]:
+    return _median_rgb(Image.open(ImageService().get_image_path(relative_path)), box)
+
+
+def _origin_photo(background) -> Image.Image:
+    image = Image.new("RGB", ORIGIN_SIZE, background)
+    image.paste(OLIVE, ORIGIN_GARMENT)
+    return image
+
+
+def _shot(*, with_print: bool = False) -> Image.Image:
+    """The generator output: a light garment on white, optionally with a light print."""
+    image = Image.new("RGB", SHOT_SIZE, WHITE)
+    image.paste(OLIVE_LIGHT, SHOT_GARMENT)
+    if with_print:
+        image.paste(PRINT_COLOR, SHOT_PRINT)
+    return image
+
+
+def _patch_rembg(monkeypatch, generated_mask) -> None:
+    """Simulated rembg that tells the inputs apart by size: the 400x600 origin gets the garment
+    box, the 1024x1024 generated shot gets generated_mask (an RGBA image, or an exception)."""
+
+    def fake_remove(self, image):
+        if image.size == ORIGIN_SIZE:
+            # Like real rembg: the photo keeps its colours, only the alpha marks the garment.
+            mask = _cutout(ORIGIN_SIZE, ORIGIN_GARMENT).getchannel("A")
+            cutout = image.convert("RGBA")
+            cutout.putalpha(mask)
+            return cutout
+        if image.size == SHOT_SIZE:
+            if isinstance(generated_mask, Exception):
+                raise generated_mask
+            return generated_mask.copy()
+        raise AssertionError(f"unexpected rembg input size: {image.size}")
+
+    monkeypatch.setattr(RembgProvider, "remove", fake_remove)
+
+
+async def _studio(monkeypatch, origin: Image.Image, shot: Image.Image, generated_mask=None):
+    """Store the origin photo and run studio_photo on a fake generation. Returns (stored, result)."""
+    if generated_mask is None:
+        generated_mask = _cutout(SHOT_SIZE, SHOT_GARMENT)
+    _patch_rembg(monkeypatch, generated_mask)
+
+    buf = BytesIO()
+    origin.save(buf, format="JPEG")
+    stored = await ImageService().process_and_store(
+        user_id=uuid4(), image_data=buf.getvalue(), original_filename="test.jpg"
+    )
+    with patch.object(CloudflareStudioPhotoProvider, "generate", return_value=shot):
+        result = ImageService().studio_photo(stored["image_path"])
+    return stored, result
+
+
+class TestStudioPhotoColourCorrection:
+    async def test_garment_colour_matches_the_original_after_generation(
+        self, monkeypatch, studio_on
+    ):
+        stored, result = await _studio(monkeypatch, _origin_photo(BLUE), _shot())
+
+        original = _stored_median(stored["image_path"], ORIGIN_GARMENT)
+        uncorrected = _median_rgb(_shot(), SHOT_GARMENT_SAMPLE)
+        assert sum(uncorrected) - sum(original) > 100  # the generator really lightened it
+        assert _color_close(_stored_median(result["image_path"], SHOT_GARMENT_SAMPLE), original)
+
+    async def test_background_stays_white_and_print_stays_visible(self, monkeypatch, studio_on):
+        _, result = await _studio(monkeypatch, _origin_photo(BLUE), _shot(with_print=True))
+
+        assert _color_close(_stored_median(result["image_path"], SHOT_BACKGROUND), WHITE)
+        garment = _stored_median(result["image_path"], SHOT_GARMENT_SAMPLE)
+        print_area = _stored_median(result["image_path"], SHOT_PRINT)
+        assert sum(print_area) - sum(garment) > 60
+
+    @pytest.mark.parametrize("failure", ["raises", "empty"])
+    async def test_generation_is_kept_uncorrected_when_the_mask_fails(
+        self, monkeypatch, studio_on, failure
+    ):
+        if failure == "raises":
+            mask = RuntimeError("rembg failed")
+        else:
+            mask = Image.new("RGBA", SHOT_SIZE, (0, 0, 0, 0))
+
+        stored, result = await _studio(monkeypatch, _origin_photo(BLUE), _shot(), mask)
+
+        assert result["image_path"] != stored["image_path"]
+        assert _color_close(_stored_median(result["image_path"], SHOT_GARMENT_SAMPLE), OLIVE_LIGHT)
+
+    async def test_origin_background_does_not_change_the_measured_colour(
+        self, monkeypatch, studio_on
+    ):
+        # The red background is far from the garment and lies outside the mask.
+        _, result = await _studio(monkeypatch, _origin_photo(RED), _shot())
+
+        assert _color_close(_stored_median(result["image_path"], SHOT_GARMENT_SAMPLE), OLIVE)
 
 
 # ---------------------------------------------------------------- queue, kind, error key

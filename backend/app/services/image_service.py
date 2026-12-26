@@ -12,7 +12,13 @@ from pillow_heif import register_heif_opener
 
 from app.config import get_settings
 from app.services import background_removal
-from app.services.studio_photo import get_studio_provider, prepare_input
+from app.services.background_removal import RembgProvider
+from app.services.studio_photo import (
+    compose_input,
+    cut_subject,
+    get_studio_provider,
+    match_color,
+)
 from app.utils.errors import Coded, CodedValueError
 
 logger = logging.getLogger(__name__)
@@ -338,10 +344,13 @@ class ImageService:
         runs never compound. Errors are raised as StudioPhotoError.
         """
         source_path = backup_path or image_path
-        prepared = prepare_input(Image.open(self._source(source_path)).convert("RGB"))
-        generated = get_studio_provider().generate(prepared)
+        # One rembg session serves both the cut-out and the garment mask.
+        remover = RembgProvider(model=get_settings().bg_removal_model)
+        subject = cut_subject(Image.open(self._source(source_path)).convert("RGB"), remover)
+        generated = get_studio_provider().generate(compose_input(subject))
+        corrected = match_color(generated, subject, remover)
 
-        paths = self._write_variants(generated, _folder_of(image_path))
+        paths = self._write_variants(corrected, _folder_of(image_path))
         paths["original_image_path"] = source_path
         return paths
 

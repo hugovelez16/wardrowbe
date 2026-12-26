@@ -22,6 +22,7 @@ certifi>=2026.11.20
 # Image processing
 pillow>=13.0.0
 pillow-heif>=1.9.0
+numpy>=2.0
 
 # Background jobs
 redis>=5.3.1,<6  # arq requires redis<6
