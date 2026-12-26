@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.1](https://github.com/hugovelez16/wardrowbe/compare/wardrowbe-v1.17.0...wardrowbe-v1.17.1) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* **backend:** conserva el color de la prenda en la foto de estudio ([23e0579](https://github.com/hugovelez16/wardrowbe/commit/23e05793ad77c9102fd6738d149a087c45bc6c66))
+* **backend:** conserva el color de la prenda en la foto de estudio ([72c3f0c](https://github.com/hugovelez16/wardrowbe/commit/72c3f0c81866714a442acb65622544716b29d375))
+
 ## [1.17.0](https://github.com/hugovelez16/wardrowbe/compare/wardrowbe-v1.16.0...wardrowbe-v1.17.0) (2026-12-25)
 
 
